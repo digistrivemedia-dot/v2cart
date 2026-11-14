@@ -1,8 +1,13 @@
 const ErrorHandler = require("../utils/errorHandler");
 
 module.exports = (err, req, res, next) => {
-    err.statusCode = err.statusCode || 500;
-    err.message = err.message || "Internal Server Error";
+    // Guard: some thrown values (primitives, frozen objects, getter-only
+    // statusCode) silently ignore assignment in non-strict mode, leaving
+    // statusCode undefined and crashing writeHead. Coerce to a valid code.
+    const rawCode = err && err.statusCode;
+    err = err || {};
+    err.statusCode = (Number.isInteger(rawCode) && rawCode >= 100 && rawCode < 600) ? rawCode : 500;
+    err.message = (err && err.message) || "Internal Server Error";
 
     // mongodb id error
     if (err.name === "CastError") {
