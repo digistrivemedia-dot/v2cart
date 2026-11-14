@@ -1,7 +1,7 @@
 const asyncErrorHandler = require('../middlewares/asyncErrorHandler');
 const Blog = require('../models/blogModel');
 const ErrorHandler = require('../utils/errorHandler');
-const cloudinary = require('cloudinary');
+const localUpload = require('../utils/localUpload');
 
 // Create New Blog - ADMIN
 exports.createBlog = asyncErrorHandler(async (req, res, next) => {
@@ -10,9 +10,7 @@ exports.createBlog = asyncErrorHandler(async (req, res, next) => {
 
         // Upload featured image to Cloudinary if it's a base64 string
         if (featuredImage && featuredImage.startsWith('data:')) {
-            const result = await cloudinary.v2.uploader.upload(featuredImage, {
-                folder: "blogs",
-            });
+            const result = await localUpload.upload(featuredImage, { folder: "blogs" });
 
             req.body.featuredImage = result.secure_url;
         }
@@ -126,9 +124,7 @@ exports.updateBlog = asyncErrorHandler(async (req, res, next) => {
 
     // Upload featured image to Cloudinary if it's a new base64 string
     if (featuredImage && featuredImage.startsWith('data:')) {
-        const result = await cloudinary.v2.uploader.upload(featuredImage, {
-            folder: "blogs",
-        });
+        const result = await localUpload.upload(featuredImage, { folder: "blogs" });
 
         req.body.featuredImage = result.secure_url;
     }

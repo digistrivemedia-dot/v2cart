@@ -4,7 +4,7 @@ const sendToken = require('../utils/sendToken');
 const ErrorHandler = require('../utils/errorHandler');
 const sendEmail = require('../utils/sendEmail');
 const crypto = require('crypto');
-const cloudinary = require('cloudinary');
+const localUpload = require('../utils/localUpload');
 
 // Register User
 exports.registerUser = asyncErrorHandler(async (req, res, next) => {
@@ -40,7 +40,7 @@ exports.registerUser = asyncErrorHandler(async (req, res, next) => {
 
     // Only upload avatar if provided
     if (avatar) {
-        const myCloud = await cloudinary.v2.uploader.upload(avatar, {
+        const myCloud = await localUpload.upload(avatar, {
             folder: "avatars",
             width: 150,
             crop: "scale",
@@ -247,11 +247,11 @@ exports.updateProfile = asyncErrorHandler(async (req, res, next) => {
 
         // Delete old avatar if exists
         if (user.avatar && user.avatar.public_id) {
-            await cloudinary.v2.uploader.destroy(user.avatar.public_id);
+            await localUpload.destroy(user.avatar.public_id);
         }
 
         // Upload new avatar
-        const myCloud = await cloudinary.v2.uploader.upload(req.body.avatar, {
+        const myCloud = await localUpload.upload(req.body.avatar, {
             folder: "avatars",
             width: 150,
             crop: "scale",

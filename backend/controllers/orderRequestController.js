@@ -1,4 +1,4 @@
-const cloudinary = require('cloudinary');
+const localUpload = require('../utils/localUpload');
 const asyncErrorHandler = require('../middlewares/asyncErrorHandler');
 const ErrorHandler = require('../utils/errorHandler');
 const Order = require('../models/orderModel');
@@ -103,7 +103,7 @@ exports.createRequest = asyncErrorHandler(async (req, res, next) => {
     if (type === 'return' && incomingImages.length > 0) {
         for (const image of incomingImages) {
             try {
-                const result = await cloudinary.v2.uploader.upload(image, {
+                const result = await localUpload.upload(image, {
                     folder: 'order-requests',
                     width: 1280,
                     crop: 'limit',

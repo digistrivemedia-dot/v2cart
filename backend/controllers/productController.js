@@ -5,7 +5,7 @@ const PlatformSettings = require('../models/platformSettingsModel');
 const asyncErrorHandler = require('../middlewares/asyncErrorHandler');
 const SearchFeatures = require('../utils/searchFeatures');
 const ErrorHandler = require('../utils/errorHandler');
-const cloudinary = require('cloudinary');
+const localUpload = require('../utils/localUpload');
 const { calculateGlobalPricing, resolveMarginPct } = require('../utils/pricingCalculator');
 const { repriceInvestments } = require('../utils/repriceInvestments');
 const {
@@ -370,9 +370,7 @@ exports.createProduct = asyncErrorHandler(async (req, res, next) => {
     const imagesLink = [];
 
     for (let i = 0; i < images.length; i++) {
-        const result = await cloudinary.v2.uploader.upload(images[i], {
-            folder: "products",
-        });
+        const result = await localUpload.upload(images[i], { folder: "products" });
 
         imagesLink.push({
             public_id: result.public_id,
@@ -438,9 +436,7 @@ exports.createProduct = asyncErrorHandler(async (req, res, next) => {
                 const variantImagesLink = [];
 
                 for (let i = 0; i < variant.images.length; i++) {
-                    const result = await cloudinary.v2.uploader.upload(variant.images[i], {
-                        folder: "products/variants",
-                    });
+                    const result = await localUpload.upload(variant.images[i], { folder: "products/variants" });
 
                     variantImagesLink.push({
                         public_id: result.public_id,
@@ -538,9 +534,7 @@ exports.updateProduct = asyncErrorHandler(async (req, res, next) => {
             const imagesLink = [...(product.images || [])];
 
             for (let i = 0; i < images.length; i++) {
-                const result = await cloudinary.v2.uploader.upload(images[i], {
-                    folder: "products",
-                });
+                const result = await localUpload.upload(images[i], { folder: "products" });
 
                 imagesLink.push({
                     public_id: result.public_id,
@@ -577,12 +571,10 @@ exports.updateProduct = asyncErrorHandler(async (req, res, next) => {
     if (req.body.logo && req.body.logo.length > 0) {
         // Delete old logo if exists
         if (product.brand && product.brand.logo && product.brand.logo.public_id) {
-            await cloudinary.v2.uploader.destroy(product.brand.logo.public_id);
+            await localUpload.destroy(product.brand.logo.public_id);
         }
 
-        const result = await cloudinary.v2.uploader.upload(req.body.logo, {
-            folder: "brands",
-        });
+        const result = await localUpload.upload(req.body.logo, { folder: "brands" });
         const brandLogo = {
             public_id: result.public_id,
             url: result.secure_url,
@@ -643,9 +635,7 @@ exports.updateProduct = asyncErrorHandler(async (req, res, next) => {
                     // Check if this is a new base64 image upload or an existing URL
                     if (typeof image === 'string' && image.startsWith('data:')) {
                         // New image - upload to Cloudinary
-                        const result = await cloudinary.v2.uploader.upload(image, {
-                            folder: "products/variants",
-                        });
+                        const result = await localUpload.upload(image, { folder: "products/variants" });
 
                         variantImagesLink.push({
                             public_id: result.public_id,
@@ -1019,7 +1009,7 @@ exports.deleteProduct = asyncErrorHandler(async (req, res, next) => {
     }
 
     for (let i = 0; i < product.images.length; i++) {
-        await cloudinary.v2.uploader.destroy(product.images[i].public_id);
+        await localUpload.destroy(product.images[i].public_id);
     }
 
     await product.remove();

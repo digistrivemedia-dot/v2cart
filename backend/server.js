@@ -1,14 +1,7 @@
-﻿const cloudinary = require('cloudinary');
-const app = require('./app');
+﻿const app = require('./app');
 const connectDatabase = require('./config/database');
 
 connectDatabase();
-
-cloudinary.config({
-    cloud_name: process.env.CLOUDINARY_NAME,
-    api_key: process.env.CLOUDINARY_API_KEY,
-    api_secret: process.env.CLOUDINARY_API_SECRET,
-});
 
 // API status route
 app.get('/', (req, res) => {
