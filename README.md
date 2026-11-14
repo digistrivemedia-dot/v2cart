@@ -1,4 +1,4 @@
-# InveztIN
+﻿# V2Cart
 
 An e-commerce marketplace with an investor side: vendors list products, customers buy them, and
 investors fund individual units of stock and earn a share when those units sell.

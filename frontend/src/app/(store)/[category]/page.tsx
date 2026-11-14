@@ -22,8 +22,8 @@ export async function generateMetadata({ params }: Props) {
   const capitalizedCategory = capitalizeFirstLetter(category);
 
   return {
-    title: `${capitalizedCategory} | InveztIN`,
-    description: `Browse ${capitalizedCategory} products on InveztIN.`,
+    title: `${capitalizedCategory} | V2Cart`,
+    description: `Browse ${capitalizedCategory} products on V2Cart.`,
   };
 }
 

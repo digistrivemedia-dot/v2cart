@@ -1,14 +1,14 @@
-{
+﻿{
   "expo": {
-    "name": "InveztIN",
-    "slug": "inveztin-shop",
+    "name": "V2Cart",
+    "slug": "v2cart-shop",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.inveztin.shop",
+      "bundleIdentifier": "com.v2cart.shop",
       "buildNumber": "1"
     },
     "android": {
@@ -17,7 +17,7 @@
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "package": "com.inveztin.shop",
+      "package": "com.v2cart.shop",
       "versionCode": 1
     },
     "web": {
@@ -37,7 +37,7 @@
         }
       ]
     ],
-    "scheme": "inveztin",
+    "scheme": "v2cart",
     "extra": {
       "apiBaseUrl": "https://mvc-ecom-be.vercel.app/api/v1",
       "router": {},

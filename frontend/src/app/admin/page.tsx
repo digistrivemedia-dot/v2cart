@@ -1,4 +1,4 @@
-// Admin-only aggregate stats read via the auth cookie — correctness matters
+﻿// Admin-only aggregate stats read via the auth cookie — correctness matters
 // more than caching here, so this stays dynamic intentionally.
 export const dynamic = 'force-dynamic';
 import Link from "next/link";
@@ -69,7 +69,7 @@ export default async function AdminDashboard() {
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">Dashboard</h1>
           <p className="text-slate-600 mt-1">
-            Welcome to InveztIN Admin Panel
+            Welcome to V2Cart Admin Panel
           </p>
         </div>
         <Link

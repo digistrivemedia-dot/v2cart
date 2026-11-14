@@ -1,4 +1,4 @@
-import React, { useMemo, useCallback } from 'react';
+﻿import React, { useMemo, useCallback } from 'react';
 import {
   View,
   Text,
@@ -181,7 +181,7 @@ export default function HomeScreen() {
       {/* Brand header — navy + gold, straight from the web */}
       <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
         <View style={{ flex: 1 }}>
-          <Text style={[type.h2, { color: colors.white }]}>InveztIN</Text>
+          <Text style={[type.h2, { color: colors.white }]}>V2Cart</Text>
           <Text style={[type.caption, { color: colors.gold }]}>Infinite Potential. Zero Risk.</Text>
         </View>
         <IconButton

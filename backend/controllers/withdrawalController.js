@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+﻿const mongoose = require('mongoose');
 const Withdrawal = require('../models/withdrawalModel');
 const User = require('../models/userModel');
 const asyncErrorHandler = require('../middlewares/asyncErrorHandler');
@@ -180,7 +180,7 @@ exports.requestWithdrawal = asyncErrorHandler(async (req, res, next) => {
             fundAccountType: payoutAccount.accountType,
             amount: rounded,
             withdrawalId: withdrawal._id,
-            narration: 'InveztIN withdrawal',
+            narration: 'V2Cart withdrawal',
         });
 
         withdrawal.payoutId = payout.id;

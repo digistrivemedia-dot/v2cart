@@ -1,4 +1,4 @@
-const cloudinary = require('cloudinary');
+﻿const cloudinary = require('cloudinary');
 const app = require('./app');
 const connectDatabase = require('./config/database');
 
@@ -14,7 +14,7 @@ cloudinary.config({
 app.get('/', (req, res) => {
     res.status(200).json({
         success: true,
-        message: 'InveztIN Backend API is Running! 🚀',
+        message: 'V2Cart Backend API is Running! 🚀',
         version: '1.0.0',
         endpoints: {
             users: '/api/v1/register, /api/v1/login',

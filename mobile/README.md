@@ -1,4 +1,4 @@
-# InveztIN — Customer App
+﻿# V2Cart — Customer App
 
 React Native (Expo) shopping app for **customers only**. Investor, vendor and admin tools stay on
 the web.

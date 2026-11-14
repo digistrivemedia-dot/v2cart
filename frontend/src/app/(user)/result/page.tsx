@@ -1,4 +1,4 @@
-import { fetchCheckoutData } from "@/services/stripe.service";
+﻿import { fetchCheckoutData } from "@/services/stripe.service";
 import { pickFirst } from "@/utils/pickFirst";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
@@ -14,7 +14,7 @@ import {
 
 export async function generateMetadata() {
   return {
-    title: "Purchase Result | InveztIN",
+    title: "Purchase Result | V2Cart",
     description:
       "Result of the purchase in the test ecommerce created by Marcos Cámara",
   };

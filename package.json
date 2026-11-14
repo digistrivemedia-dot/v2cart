@@ -1,8 +1,8 @@
 {
-  "name": "investin",
+  "name": "v2cart",
   "version": "1.0.0",
   "private": true,
-  "description": "InveztIN - an e-commerce marketplace where investors fund vendor stock and earn a share when it sells.",
+  "description": "V2Cart - an e-commerce marketplace for vendors and customers.",
   "scripts": {
     "dev": "npx concurrently -n \"BACKEND,FRONTEND\" -c \"blue,green\" \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\"",
     "dev:backend": "npm --prefix backend run dev",

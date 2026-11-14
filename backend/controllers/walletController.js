@@ -13,7 +13,7 @@ const {
  * The investor wallet: the only rail investor money travels on.
  *
  * Money in is a Razorpay payment verified here and credited to `capital`.
- * Money out is a withdrawal (see withdrawalController). Investing debits
+ * Money out is a withdrawal (see withdrawalController). v2cartg debits
  * capital; a sale credits the principal back to capital and the margin to
  * `earnings`.
  */

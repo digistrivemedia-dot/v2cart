@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { FaPhone, FaStore, FaSearch, FaUser, FaUserCircle, FaSignOutAlt, FaBox } from "react-icons/fa";
+import { FaPhone, FaSearch, FaUser, FaUserCircle, FaSignOutAlt, FaBox } from "react-icons/fa";
 import { useSession } from "@/lib/auth/client";
 import { useAuthMutation } from "@/hooks/auth/useAuthMutation";
 
@@ -18,6 +18,7 @@ export const TopBar = ({ editProfileManager }: { editProfileManager: Manager }) 
   const [mounted, setMounted] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
   const [mobileSearch, setMobileSearch] = useState("");
+  const [desktopSearch, setDesktopSearch] = useState("");
   const dropdownRef = useRef<HTMLDivElement>(null);
   const { signOut } = useAuthMutation();
   const router = useRouter();
@@ -38,6 +39,15 @@ export const TopBar = ({ editProfileManager }: { editProfileManager: Manager }) 
     e.preventDefault();
     if (mobileSearch.trim()) {
       router.push(`/search?q=${encodeURIComponent(mobileSearch.trim())}`);
+    } else {
+      router.push("/search");
+    }
+  };
+
+  const handleDesktopSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (desktopSearch.trim()) {
+      router.push(`/search?q=${encodeURIComponent(desktopSearch.trim())}`);
     } else {
       router.push("/search");
     }
@@ -151,74 +161,110 @@ export const TopBar = ({ editProfileManager }: { editProfileManager: Manager }) 
       </div>
 
       {/* ════════════════════════════════════════
-          DESKTOP TOP BAR  (hidden below lg)
+          DESKTOP TOP BAR  (hidden below lg) — Amazon-style
           ════════════════════════════════════════ */}
-      <div className="hidden lg:block text-white bg-brand-navy">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-20">
+      <div className="hidden lg:block bg-brand-navy">
+        {/* ── Main row ── */}
+        <div className="max-w-[1500px] mx-auto px-4">
+          <div className="flex items-center gap-2 h-16">
+
             {/* Logo */}
-            <div className="flex items-center">
-              <Link href="/" className="flex items-center group">
-                <div className="relative w-16 h-16 mr-3 rounded-lg shadow-lg overflow-hidden bg-white transition-transform duration-300 group-hover:scale-105">
-                  <Image src="/logo.jpeg" alt={config.appName} fill className="object-contain p-1" priority />
-                </div>
-                <div>
-                  <h1 className="text-xl leading-5 font-bold text-white">{config.appName}</h1>
-                  <p className="text-xs text-brand-gold-light">{config.appTagline}</p>
-                </div>
+            <Link href="/" className="flex items-center gap-2 shrink-0 mr-2 border border-transparent hover:border-white rounded px-1 py-1 transition-all">
+              <div className="relative w-10 h-10 rounded overflow-hidden bg-white shrink-0">
+                <Image src="/logo.jpeg" alt={config.appName} fill className="object-contain p-0.5" priority />
+              </div>
+              <div className="leading-tight">
+                <p className="text-white font-extrabold text-base tracking-tight leading-none">{config.appName}</p>
+                <p className="text-brand-gold text-[10px] leading-none mt-0.5">{config.appTagline}</p>
+              </div>
+            </Link>
+
+            {/* Search bar */}
+            <form onSubmit={handleDesktopSearch} className="flex flex-1 h-10 rounded-md overflow-hidden min-w-0">
+              <select className="bg-slate-200 text-slate-700 text-xs px-2 border-r border-slate-300 outline-none cursor-pointer shrink-0">
+                <option>All</option>
+                <option>Mobiles</option>
+                <option>Fashion</option>
+                <option>Electronics</option>
+                <option>Home</option>
+                <option>Beauty</option>
+                <option>Grocery</option>
+              </select>
+              <input
+                type="search"
+                value={desktopSearch}
+                onChange={(e) => setDesktopSearch(e.target.value)}
+                placeholder="Search products, brands and more…"
+                className="flex-1 bg-white text-slate-800 text-sm px-3 outline-none min-w-0"
+              />
+              <button type="submit" className="bg-brand-gold hover:bg-brand-gold-light px-4 shrink-0 transition-colors" aria-label="Search">
+                <FaSearch className="text-white" size={16} />
+              </button>
+            </form>
+
+            {/* Account & Lists */}
+            {!mounted || isPending ? (
+              <div className="w-28 h-10 bg-white/10 rounded animate-pulse shrink-0" />
+            ) : session?.user ? (
+              <div className="relative shrink-0" ref={dropdownRef}>
+                <button
+                  onMouseEnter={() => setShowDropdown(true)}
+                  onClick={() => setShowDropdown(!showDropdown)}
+                  className="flex flex-col text-white hover:text-brand-gold border border-transparent hover:border-white rounded px-2 py-1 transition-all text-left leading-tight whitespace-nowrap"
+                >
+                  <span className="text-[11px]">Hello, {session.user.name?.split(" ")[0] || "User"}</span>
+                  <span className="text-sm font-bold">Account &amp; Lists ▾</span>
+                </button>
+                <AccountDropdown />
+              </div>
+            ) : (
+              <Link
+                href="/login"
+                className="flex flex-col text-white hover:text-brand-gold border border-transparent hover:border-white rounded px-2 py-1 transition-all shrink-0 leading-tight whitespace-nowrap"
+              >
+                <span className="text-[11px]">Hello, sign in</span>
+                <span className="text-sm font-bold">Account &amp; Lists ▾</span>
               </Link>
+            )}
+
+            {/* Returns & Orders */}
+            <Link
+              href="/orders"
+              className="flex flex-col text-white hover:text-brand-gold border border-transparent hover:border-white rounded px-2 py-1 transition-all shrink-0 leading-tight whitespace-nowrap"
+            >
+              <span className="text-[11px]">Returns</span>
+              <span className="text-sm font-bold">&amp; Orders</span>
+            </Link>
+
+            {/* Wishlist */}
+            <div className="flex flex-col items-center text-white hover:text-brand-gold border border-transparent hover:border-white rounded px-2 py-1 transition-all shrink-0 cursor-pointer">
+              <WishlistLink />
+              <span className="text-[10px] font-bold mt-0.5">Wishlist</span>
             </div>
 
-            {/* Center links */}
-            <nav className="flex items-center gap-8 text-sm">
-              <Link href="/" className="text-white hover:text-brand-gold-light transition-colors font-medium">Home</Link>
-              <Link href="/blogs" className="text-white hover:text-brand-gold-light transition-colors">Blog</Link>
-              <Link href="/Gallery" className="text-white hover:text-brand-gold-light transition-colors">Gallery</Link>
-            </nav>
+            {/* Cart */}
+            <div className="flex flex-col items-center text-white hover:text-brand-gold border border-transparent hover:border-white rounded px-2 py-1 transition-all shrink-0 cursor-pointer">
+              <CartLink />
+              <span className="text-[10px] font-bold mt-0.5">Cart</span>
+            </div>
 
-            {/* Right icons */}
-            <div className="flex items-center gap-4">
-              <Link href={`tel:${config.contact.phone.replace(/\s/g, "")}`} className="hidden xl:flex items-center gap-2 text-white hover:text-brand-gold-light transition-colors">
-                <FaPhone className="text-brand-gold-light" size={16} />
-                <span className="text-sm">{config.contact.phone}</span>
-              </Link>
-              <Link href="/search" className="flex flex-col items-center justify-center text-white hover:text-brand-gold-light transition-colors" title="Store">
-                <FaStore size={20} />
-                <span className="text-xs mt-1">Store</span>
-              </Link>
-              <Link href="/search" className="flex flex-col items-center justify-center text-white hover:text-brand-gold-light transition-colors" title="Search">
-                <FaSearch size={20} />
-                <span className="text-xs mt-1">Search</span>
-              </Link>
+          </div>
+        </div>
 
-              {/* Account */}
-              {!mounted || isPending ? (
-                <div className="w-12 h-12 bg-gray-700 rounded-full animate-pulse" />
-              ) : session?.user ? (
-                <div className="relative" ref={dropdownRef}>
-                  <button onMouseEnter={() => setShowDropdown(true)} onClick={() => setShowDropdown(!showDropdown)} className="flex flex-col items-center justify-center text-white hover:text-brand-gold-light transition-colors">
-                    <div className="w-8 h-8 bg-brand-gold rounded-full flex items-center justify-center">
-                      <FaUser size={14} />
-                    </div>
-                    <span className="text-xs mt-1">Account</span>
-                  </button>
-                  <AccountDropdown />
-                </div>
-              ) : (
-                <Link href="/login" className="flex flex-col items-center justify-center text-white hover:text-brand-gold-light transition-colors">
-                  <FaUser size={20} />
-                  <span className="text-xs mt-1">Sign In</span>
-                </Link>
-              )}
-
-              <div className="flex flex-col items-center justify-center">
-                <WishlistLink />
-                <span className="text-xs mt-1 text-white">Wishlist</span>
-              </div>
-              <div className="flex flex-col items-center justify-center">
-                <CartLink />
-                <span className="text-xs mt-1 text-white">Cart</span>
-              </div>
+        {/* ── Secondary bar: Blog, Gallery, Phone ── */}
+        <div className="bg-brand-navy-dark border-t border-white/10">
+          <div className="max-w-[1500px] mx-auto px-4">
+            <div className="flex items-center gap-6 h-9 text-sm">
+              <Link href="/search" className="text-white/90 hover:text-brand-gold transition-colors">All Products</Link>
+              <Link href="/blogs" className="text-white/90 hover:text-brand-gold transition-colors">Blog</Link>
+              <Link href="/Gallery" className="text-white/90 hover:text-brand-gold transition-colors">Gallery</Link>
+              <Link
+                href={`tel:${config.contact.phone.replace(/\s/g, "")}`}
+                className="ml-auto flex items-center gap-1.5 text-white/90 hover:text-brand-gold transition-colors"
+              >
+                <FaPhone size={12} />
+                <span>{config.contact.phone}</span>
+              </Link>
             </div>
           </div>
         </div>

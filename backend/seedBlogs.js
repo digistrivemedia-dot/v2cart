@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+﻿const mongoose = require('mongoose');
 const Blog = require('./models/blogModel');
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, 'config/config.env') });
@@ -37,7 +37,7 @@ const sampleBlogs = [
     },
     {
         title: "A Complete Guide to Getting Started as a Vendor",
-        excerpt: "Everything you need to know about setting up your store on InveztIN, from listing your first product to getting paid.",
+        excerpt: "Everything you need to know about setting up your store on V2Cart, from listing your first product to getting paid.",
         content: `
             <h2>Planning Your Store</h2>
             <p>Before you list your first product, take time to plan your catalog, pricing, and photos — a little preparation goes a long way.</p>

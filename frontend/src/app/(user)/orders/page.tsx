@@ -1,4 +1,4 @@
-// Reads the signed-in user's session/order history via the auth cookie —
+﻿// Reads the signed-in user's session/order history via the auth cookie —
 // must render per-request, not shared across users, so this stays dynamic
 // intentionally.
 export const dynamic = 'force-dynamic';
@@ -8,7 +8,7 @@ import { OrdersList } from "@/components/orders/OrdersList";
 
 export async function generateMetadata() {
   return {
-    title: `Orders | InveztIN`,
+    title: `Orders | V2Cart`,
   };
 }
 

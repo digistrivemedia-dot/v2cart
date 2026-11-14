@@ -1,4 +1,4 @@
-// Reads the signed-in user's session/wishlist via the auth cookie — must
+﻿// Reads the signed-in user's session/wishlist via the auth cookie — must
 // render per-request, not shared across users, so this stays dynamic
 // intentionally.
 export const dynamic = 'force-dynamic';
@@ -12,7 +12,7 @@ import { FiUser, FiArrowRight } from "react-icons/fi";
 
 export async function generateMetadata() {
   return {
-    title: "Wishlist | InveztIN",
+    title: "Wishlist | V2Cart",
     description: `Wishlist at e-commerce template made by Marcos Cámara`,
   };
 }

@@ -190,7 +190,7 @@ function pctFor(days, bands) {
     return bands[bandFor(days, bands)].pct;
 }
 
-/** Days between investing and the unit selling. The clock the payout runs on. */
+/** Days between v2cartg and the unit selling. The clock the payout runs on. */
 function daysHeld(investment, matchedAt = investment.matchedAt) {
     if (!matchedAt || !investment.createdAt) return null;
     return (new Date(matchedAt) - new Date(investment.createdAt)) / DAY_MS;

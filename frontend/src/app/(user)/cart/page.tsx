@@ -1,4 +1,4 @@
-// Reads the signed-in user's session/cart via the auth cookie — must render
+﻿// Reads the signed-in user's session/cart via the auth cookie — must render
 // per-request, not shared across users, so this stays dynamic intentionally.
 export const dynamic = 'force-dynamic';
 import Link from "next/link";
@@ -10,7 +10,7 @@ import { CartProducts } from "@/components/cart";
 
 export async function generateMetadata() {
   return {
-    title: "Cart | InveztIN",
+    title: "Cart | V2Cart",
     description: `Cart at e-commerce template made by Marcos Cámara`,
   };
 }

@@ -142,7 +142,7 @@ async function makeLiveProduct({ adminToken, vendorId, categoryId, name, listPri
     // /vendor/product/new, because that endpoint uploads every image to
     // Cloudinary and this check should not depend on a third-party upload.
     // Everything Phase 21 actually touches — pricing, the policy, approval,
-    // investing, buying, delivery, release — still goes over HTTP below.
+    // v2cartg, buying, delivery, release — still goes over HTTP below.
     const draft = await Product.create({
         name, description: 'phase 21 e2e', price: listPrice, stock: 10,
         category: categoryId, user: vendorId,

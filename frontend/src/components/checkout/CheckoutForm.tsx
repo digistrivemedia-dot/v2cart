@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -532,7 +532,7 @@ export const CheckoutForm = () => {
         key: orderData.key_id,
         amount: orderData.order.amount,
         currency: orderData.order.currency,
-        name: 'InveztIN',
+        name: 'V2Cart',
         description: 'Order Payment',
         order_id: orderData.order.id,
         prefill: {

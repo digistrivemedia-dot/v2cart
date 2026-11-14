@@ -3,15 +3,6 @@
 import Link from "next/link";
 import { HomeProductCard } from "./HomeProductCard";
 
-// Temporary dummy data — remove once real products are tagged 'popular' in the DB
-const DUMMY_PRODUCTS = [
-  { _id: "d1", name: "Samsung Galaxy S24 5G", category: "Mobiles",     image: "https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?w=400", price: 74999, cuttedPrice: 89999, slug: "samsung-galaxy-s24" },
-  { _id: "d2", name: "boAt Rockerz 450 Bluetooth Headphones", category: "Electronics", image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400", price: 1499,  cuttedPrice: 2999,  slug: "boat-rockerz-450" },
-  { _id: "d3", name: "Apple Watch Series 9", category: "Electronics",  image: "https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=400", price: 39900, cuttedPrice: 45900, slug: "apple-watch-series-9" },
-  { _id: "d4", name: "Nike Running Shoes", category: "Fashion",        image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400", price: 4499,  cuttedPrice: 7999,  slug: "nike-running-shoes" },
-  { _id: "d5", name: "Portable Power Bank 20000mAh", category: "Electronics", image: "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?w=400", price: 1299,  cuttedPrice: 1999,  slug: "power-bank-20000" },
-];
-
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:4000/api/v1';
 
 async function getPopularProducts() {
@@ -94,7 +85,7 @@ async function getPopularProducts() {
 export const PopularProducts = async () => {
     const products = await getPopularProducts();
 
-    const displayProducts = products.length > 0 ? products : DUMMY_PRODUCTS;
+    if (products.length === 0) return null;
 
     return (
         <section className="py-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
@@ -114,7 +105,7 @@ export const PopularProducts = async () => {
 
             {/* Products grid — 2 cols mobile, 4–5 cols desktop */}
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
-                {displayProducts.map((product: any) => (
+                {products.map((product: any) => (
                     <HomeProductCard key={product._id} product={product} />
                 ))}
             </div>

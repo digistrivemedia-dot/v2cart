@@ -1,11 +1,11 @@
-import { getAllProducts } from "@/app/actions";
+﻿import { getAllProducts } from "@/app/actions";
 import { pickFirst } from "@/utils";
 import { FilterSidebar, ProductGrid, Breadcrumb } from "@/components/search";
 import type { Metadata } from "next";
 import type { ProductWithVariants } from "@/schemas";
 
 export const metadata: Metadata = {
-  title: "All Products - InveztIN",
+  title: "All Products - V2Cart",
   description: "Browse our complete collection of products.",
 };
 

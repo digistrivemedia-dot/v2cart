@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
@@ -131,7 +131,7 @@ export default function BlogsPage() {
             </div>
 
             <h1 className="text-5xl md:text-6xl font-bold mb-6 tracking-tight">
-              InveztIN blogs 
+              V2Cart blogs 
             </h1>
             <p className="text-xl text-slate-300 mb-10 leading-relaxed">
               Expert advice, buying guides, and the latest product trends

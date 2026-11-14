@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: PageProps) {
   const description = product?.description ?? undefined;
 
   return {
-    title: `${title} InveztIN`,
+    title: `${title} V2Cart`,
     description: description,
   };
 }

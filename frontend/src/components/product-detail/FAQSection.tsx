@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
@@ -9,7 +9,7 @@ export const FAQSection = () => {
   const faqs = [
     {
       question: "How do you ensure the quality of your products?",
-      answer: "Every product on InveztIN is sourced from vetted vendors and undergoes quality checks before it's listed. We partner with sellers known for reliability and consistent quality — so you get exactly what you ordered.",
+      answer: "Every product on V2Cart is sourced from vetted vendors and undergoes quality checks before it's listed. We partner with sellers known for reliability and consistent quality — so you get exactly what you ordered.",
     },
     {
       question: "Do you offer delivery support?",

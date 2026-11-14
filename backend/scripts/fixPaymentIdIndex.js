@@ -4,7 +4,7 @@
  * ── The bug this fixes ─────────────────────────────────────────────────────
  *
  * Investments used to be funded by card, one Razorpay payment per investment,
- * so `paymentId` was `{ unique: true, sparse: true }`. When investing moved to
+ * so `paymentId` was `{ unique: true, sparse: true }`. When v2cartg moved to
  * the wallet, one payment stopped backing one investment and the model was
  * changed to a plain sparse index — but a declared index never alters an index
  * that already exists, so the live database kept the unique one.
@@ -17,7 +17,7 @@
  *
  *     E11000 duplicate key error ... index: paymentId_1 dup key: { paymentId: null }
  *
- * That takes down investing entirely — including any multi-unit batch, which
+ * That takes down v2cartg entirely — including any multi-unit batch, which
  * writes several nulls inside one transaction.
  *
  * The index itself is worth keeping: investmentController still queries
@@ -79,7 +79,7 @@ const checkOnly = process.argv.includes('--check');
 
         const after = (await collection.indexes()).find((ix) => ix.name === 'paymentId_1');
         console.log('Now:', JSON.stringify({ unique: !!after.unique, sparse: !!after.sparse }));
-        console.log('\nInvesting works again. Verify with: node scripts/returnWindow.check.js');
+        console.log('\nv2cartg works again. Verify with: node scripts/returnWindow.check.js');
     } finally {
         await mongoose.disconnect();
     }

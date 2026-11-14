@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { View, Text, Pressable, StyleSheet, LayoutAnimation } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -14,7 +14,7 @@ import { colors, spacing, radius, type, duration, TOUCH_TARGET } from '../../the
 const FAQS = [
   {
     q: 'How do you ensure the quality of your products?',
-    a: "Every product on InveztIN is sourced from vetted vendors and undergoes quality checks before it's listed. We partner with sellers known for reliability and consistent quality — so you get exactly what you ordered.",
+    a: "Every product on V2Cart is sourced from vetted vendors and undergoes quality checks before it's listed. We partner with sellers known for reliability and consistent quality — so you get exactly what you ordered.",
   },
   {
     q: 'Do you offer delivery support?',

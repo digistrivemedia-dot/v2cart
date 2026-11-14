@@ -237,7 +237,7 @@ export default function AccountScreen() {
         </View>
 
         <Text style={[type.caption, { color: colors.inkMuted, textAlign: 'center' }]}>
-          Investing, selling and admin tools live on the website.
+          Selling and admin tools live on the website.
         </Text>
       </ScrollView>
     </View>
