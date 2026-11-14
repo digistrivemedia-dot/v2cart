@@ -364,7 +364,7 @@ exports.createProduct = asyncErrorHandler(async (req, res, next) => {
     if (typeof req.body.images === "string") {
         images.push(req.body.images);
     } else {
-        images = req.body.images;
+        images = req.body.images || [];
     }
 
     const imagesLink = [];

@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { v4: uuidv4 } = require('uuid');
+const ErrorHandler = require('./errorHandler');
 
 // Base directory for uploads — use env var on server, local fallback for dev
 const UPLOADS_DIR = process.env.UPLOADS_DIR || path.join(__dirname, '../uploads');
@@ -26,15 +27,21 @@ function base64ToBuffer(base64String) {
  * Returns { public_id, secure_url } to match cloudinary's response shape.
  */
 async function upload(base64String, options = {}) {
-    const folder = options.folder || 'misc';
-    const dir = ensureDir(folder);
-    const { ext, buffer } = base64ToBuffer(base64String);
-    const filename = `${uuidv4()}.${ext}`;
-    const filepath = path.join(dir, filename);
-    fs.writeFileSync(filepath, buffer);
-    const public_id = `${folder}/${filename}`;
-    const secure_url = `${SERVER_URL}/uploads/${public_id}`;
-    return { public_id, secure_url };
+    if (!base64String) throw new ErrorHandler('No file data provided', 400);
+    try {
+        const folder = options.folder || 'misc';
+        const dir = ensureDir(folder);
+        const { ext, buffer } = base64ToBuffer(base64String);
+        const filename = `${uuidv4()}.${ext}`;
+        const filepath = path.join(dir, filename);
+        fs.writeFileSync(filepath, buffer);
+        const public_id = `${folder}/${filename}`;
+        const secure_url = `${SERVER_URL}/uploads/${public_id}`;
+        return { public_id, secure_url };
+    } catch (err) {
+        if (err.statusCode) throw err;
+        throw new ErrorHandler(`File upload failed: ${err.message}`, 500);
+    }
 }
 
 /**
