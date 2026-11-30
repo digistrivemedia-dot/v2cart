@@ -11,6 +11,8 @@ import {
   HiMail,
   HiExternalLink,
   HiViewGrid,
+  HiSparkles,
+  HiLightningBolt,
 } from "react-icons/hi";
 
 type ButtonStyle = "rounded" | "sharp" | "pill";
@@ -56,6 +58,11 @@ export default function VendorShopSettings() {
   const [description, setDescription] = useState("");
   const [phone,       setPhone]       = useState("");
   const [email,       setEmail]       = useState("");
+
+  // AI Designer
+  const [aiPrompt,    setAiPrompt]    = useState("");
+  const [aiThinking,  setAiThinking]  = useState(false);
+  const [showCost,    setShowCost]    = useState(false);
 
   const handleImageUpload = (
     setter: (v: string) => void,
@@ -315,6 +322,115 @@ export default function VendorShopSettings() {
           <Field icon={HiMail}  label="Business Email" type="email" placeholder="shop@yourbusiness.com" value={email} onChange={setEmail} />
         </div>
       </Section>
+
+      {/* AI Shop Designer */}
+      <div className="relative rounded-xl p-px overflow-hidden" style={{ background: "linear-gradient(135deg,#7C3AED44,#3B82F644,#7C3AED22)" }}>
+        <div className="bg-white dark:bg-slate-900 rounded-xl p-6">
+          <div className="flex items-center gap-2 mb-1">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold tracking-wide border"
+              style={{ background: "linear-gradient(135deg,#7C3AED15,#3B82F615)", borderColor: "#7C3AED30", color: "#7C3AED" }}>
+              <HiSparkles className="w-3 h-3" /> AI Shop Designer
+            </span>
+          </div>
+          <h2 className="font-bold text-slate-900 text-lg mt-2 mb-1">Generate your shop with AI</h2>
+          <p className="text-sm text-slate-500 mb-4 leading-relaxed">
+            Describe the vibe you want. AI reads your brand colors, logo, and tagline, then builds a fully custom design — unique to you. Each generation is paid per use.
+          </p>
+
+          <label className="block text-sm font-medium text-slate-700 mb-1">How do you want your shop to appear?</label>
+          <textarea
+            value={aiPrompt}
+            onChange={e => setAiPrompt(e.target.value.slice(0, 500))}
+            rows={4}
+            placeholder="e.g. Bold and premium with a dark background, gold accents — like a luxury spice brand. Show products in a large grid with a cinematic banner at the top.&#10;&#10;Or: Clean and minimal, white background, let product photos do the talking. Use my accent color only for buttons."
+            className="w-full px-4 py-2.5 rounded-lg border border-slate-200 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 text-sm resize-none leading-relaxed"
+            style={{ focusRingColor: "#7C3AED" } as any}
+          />
+          <div className="flex justify-between text-xs text-slate-400 mt-1 mb-4">
+            <span>Be specific — mention mood, layout, fonts, sections</span>
+            <span>{aiPrompt.length}/500</span>
+          </div>
+
+          <div className="flex items-center gap-3 flex-wrap">
+            <button
+              onClick={() => {
+                if (!aiPrompt.trim()) { toast.error("Describe your shop first"); return; }
+                setAiThinking(true);
+                setTimeout(() => { setAiThinking(false); setShowCost(true); }, 1800);
+              }}
+              disabled={aiThinking}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-white text-sm font-semibold transition-opacity disabled:opacity-50"
+              style={{ background: "linear-gradient(135deg,#7C3AED,#3B82F6)" }}
+            >
+              {aiThinking ? (
+                <>
+                  <span className="flex gap-1">
+                    {[0,1,2].map(i => (
+                      <span key={i} className="w-1.5 h-1.5 rounded-full bg-white animate-bounce" style={{ animationDelay: `${i * 0.15}s` }} />
+                    ))}
+                  </span>
+                  Analysing…
+                </>
+              ) : (
+                <><HiSparkles className="w-4 h-4" /> Generate Shop</>
+              )}
+            </button>
+            <span className="text-xs text-slate-400 flex items-center gap-1">
+              🔒 Cost shown before payment
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Cost estimate modal */}
+      {showCost && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(0,0,0,.5)", backdropFilter: "blur(4px)" }}>
+          <div className="bg-white rounded-2xl shadow-2xl p-7 max-w-sm w-full">
+            <h3 className="text-xl font-bold text-slate-900 mb-1">Confirm Generation</h3>
+            <p className="text-sm text-slate-500 mb-5">Review the cost before we generate your shop design.</p>
+
+            <div className="bg-slate-50 rounded-xl p-4 space-y-2 mb-4">
+              {[
+                ["Prompt tokens",      "~890"],
+                ["Output tokens",      "~1,520"],
+                ["Platform markup",    "30%"],
+              ].map(([label, val]) => (
+                <div key={label} className="flex justify-between text-sm">
+                  <span className="text-slate-500">{label}</span>
+                  <span className="font-semibold text-slate-800">{val}</span>
+                </div>
+              ))}
+              <div className="flex justify-between pt-2 border-t border-slate-200">
+                <span className="font-semibold text-slate-800">Total</span>
+                <span className="text-lg font-bold text-blue-600">₹14</span>
+              </div>
+            </div>
+
+            <p className="text-xs text-slate-400 mb-4 leading-relaxed">
+              Your shop updates instantly after payment. You can regenerate any time — each is a fresh design built from your inputs.
+            </p>
+
+            <button
+              onClick={() => {
+                setShowCost(false);
+                toast.success("Payment flow coming soon — Razorpay integration in progress!");
+              }}
+              className="w-full py-3 rounded-xl font-bold text-sm text-white flex items-center justify-center gap-2 mb-2 transition-opacity hover:opacity-90"
+              style={{ background: "#0F172A" }}
+            >
+              <HiLightningBolt className="w-4 h-4" />
+              Pay ₹14 with
+              <span className="bg-[#072654] text-white text-xs font-bold px-2 py-0.5 rounded">Razorpay</span>
+            </button>
+            <button
+              onClick={() => setShowCost(false)}
+              className="w-full py-2.5 rounded-xl border border-slate-200 text-slate-500 text-sm hover:bg-slate-50 transition-colors"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Save */}
       <div className="flex justify-end pt-2">
