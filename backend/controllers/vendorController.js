@@ -1,7 +1,45 @@
 const Product = require('../models/productModel');
 const Order = require('../models/orderModel');
 const Transaction = require('../models/transactionModel');
+const User = require('../models/userModel');
 const asyncErrorHandler = require('../middlewares/asyncErrorHandler');
+const ErrorHandler = require('../utils/errorHandler');
+
+// Public vendor shop page — no auth required.
+// Returns the vendor's public profile and their live products.
+exports.getVendorShop = asyncErrorHandler(async (req, res, next) => {
+    const vendor = await User.findOne({
+        _id: req.params.vendorId,
+        role: 'vendor',
+        'vendorProfile.approvalStatus': 'approved',
+    }).select('name avatar vendorProfile.businessName createdAt');
+
+    if (!vendor) {
+        return next(new ErrorHandler('Vendor shop not found', 404));
+    }
+
+    const products = await Product.find({
+        user: vendor._id,
+        listingStatus: 'live',
+        pricingStatus: 'priced',
+    })
+        .select('name price cuttedPrice images stock ratings numOfReviews tags shortDescription category listingStatus hasVariants variants color size')
+        .populate('category', 'name slug')
+        .sort({ createdAt: -1 });
+
+    res.status(200).json({
+        success: true,
+        vendor: {
+            id: vendor._id,
+            name: vendor.name,
+            avatar: vendor.avatar?.url || null,
+            businessName: vendor.vendorProfile?.businessName || vendor.name,
+            joinedAt: vendor.createdAt,
+        },
+        products,
+        productCount: products.length,
+    });
+});
 
 // Overview stats for the vendor dashboard.
 exports.getVendorStats = asyncErrorHandler(async (req, res, next) => {

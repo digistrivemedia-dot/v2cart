@@ -300,3 +300,25 @@ export async function revalidateProducts(productId?: string) {
   revalidatePath('/search');    // search/browse page
   return { success: true };
 }
+
+export async function getVendorShop(vendorId: string) {
+  try {
+    const response = await fetch(`${API_BASE_URL}/shop/${vendorId}`, {
+      next: { revalidate: 60 },
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
+
+    if (!response.ok) return null;
+
+    const data = await response.json();
+    if (!data.success) return null;
+
+    return {
+      vendor: data.vendor,
+      products: (data.products || []).map(transformProduct),
+      productCount: data.productCount || 0,
+    };
+  } catch {
+    return null;
+  }
+}
