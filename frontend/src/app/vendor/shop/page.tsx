@@ -7,39 +7,72 @@ import {
   HiPhotograph,
   HiColorSwatch,
   HiAnnotation,
-  HiGlobe,
   HiPhone,
   HiMail,
   HiExternalLink,
+  HiViewGrid,
 } from "react-icons/hi";
+
+type ButtonStyle = "rounded" | "sharp" | "pill";
+type CardStyle = "standard" | "minimal" | "bordered";
+type Layout = "grid" | "list";
+
+const BUTTON_STYLES: { value: ButtonStyle; label: string; preview: string }[] = [
+  { value: "rounded", label: "Rounded",  preview: "rounded-lg" },
+  { value: "sharp",   label: "Sharp",    preview: "rounded-none" },
+  { value: "pill",    label: "Pill",     preview: "rounded-full" },
+];
+
+const CARD_STYLES: { value: CardStyle; label: string; desc: string }[] = [
+  { value: "standard", label: "Standard", desc: "Shadow + border" },
+  { value: "minimal",  label: "Minimal",  desc: "Clean, no border" },
+  { value: "bordered", label: "Bordered", desc: "Bold outline" },
+];
+
+const LAYOUTS: { value: Layout; label: string; desc: string }[] = [
+  { value: "grid", label: "Grid",  desc: "Product tiles" },
+  { value: "list", label: "List",  desc: "Stacked rows" },
+];
 
 export default function VendorShopSettings() {
   const { data: session } = useSession();
   const user = session?.user as any;
   const vendorId = user?.id || user?._id || "";
 
+  // Images
+  const [logo,   setLogo]   = useState<string>("");
   const [banner, setBanner] = useState<string>("");
-  const [tagline, setTagline] = useState("");
-  const [description, setDescription] = useState("");
-  const [website, setWebsite] = useState("");
-  const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
-  const [themeColor, setThemeColor] = useState("#0D1B3E");
 
-  const handleBannerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Appearance
+  const [themeColor, setThemeColor]   = useState("#0D1B3E");
+  const [bgColor,    setBgColor]      = useState("#F8FAFC");
+  const [accentColor, setAccentColor] = useState("#F59E0B");
+  const [buttonStyle, setButtonStyle] = useState<ButtonStyle>("rounded");
+  const [cardStyle,   setCardStyle]   = useState<CardStyle>("standard");
+  const [layout,      setLayout]      = useState<Layout>("grid");
+
+  // Content
+  const [tagline,     setTagline]     = useState("");
+  const [description, setDescription] = useState("");
+  const [phone,       setPhone]       = useState("");
+  const [email,       setEmail]       = useState("");
+
+  const handleImageUpload = (
+    setter: (v: string) => void,
+    maxMB = 5
+  ) => (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error("Image must be under 5MB");
+    if (file.size > maxMB * 1024 * 1024) {
+      toast.error(`Image must be under ${maxMB}MB`);
       return;
     }
     const reader = new FileReader();
-    reader.onload = () => setBanner(reader.result as string);
+    reader.onload = () => setter(reader.result as string);
     reader.readAsDataURL(file);
   };
 
   const handleSave = () => {
-    // Backend save will be wired up later
     toast.success("Shop settings saved! (preview only — sync coming soon)");
   };
 
@@ -47,6 +80,7 @@ export default function VendorShopSettings() {
 
   return (
     <div className="space-y-6 max-w-2xl">
+      {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">My Shop</h1>
@@ -65,54 +99,186 @@ export default function VendorShopSettings() {
         )}
       </div>
 
-      {/* Banner */}
-      <Section icon={HiPhotograph} title="Shop Banner">
-        <div className="space-y-3">
-          {banner ? (
-            <div className="relative rounded-xl overflow-hidden h-36 bg-slate-100">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={banner} alt="Banner preview" className="w-full h-full object-cover" />
+      {/* Logo + Banner */}
+      <Section icon={HiPhotograph} title="Logo & Banner">
+        <div className="space-y-5">
+          {/* Logo */}
+          <div>
+            <p className="text-sm font-medium text-slate-700 mb-2">Shop Logo</p>
+            <div className="flex items-center gap-4">
+              <div className="w-20 h-20 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 flex items-center justify-center overflow-hidden flex-shrink-0">
+                {logo ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={logo} alt="Logo" className="w-full h-full object-cover" />
+                ) : (
+                  <span className="text-3xl text-slate-300">🏪</span>
+                )}
+              </div>
+              <div className="space-y-2">
+                <label className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 cursor-pointer text-sm font-medium text-slate-700 transition-colors">
+                  <HiPhotograph className="w-4 h-4" />
+                  {logo ? "Change Logo" : "Upload Logo"}
+                  <input type="file" accept="image/*" className="hidden" onChange={handleImageUpload(setLogo, 2)} />
+                </label>
+                {logo && (
+                  <button onClick={() => setLogo("")} className="block text-xs text-red-500 hover:text-red-600">
+                    Remove
+                  </button>
+                )}
+                <p className="text-xs text-slate-400">PNG, JPG up to 2MB · Square image recommended</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Banner */}
+          <div>
+            <p className="text-sm font-medium text-slate-700 mb-2">Shop Banner</p>
+            {banner ? (
+              <div className="relative rounded-xl overflow-hidden h-32 bg-slate-100">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={banner} alt="Banner" className="w-full h-full object-cover" />
+                <button
+                  onClick={() => setBanner("")}
+                  className="absolute top-2 right-2 px-2 py-1 bg-red-500 text-white text-xs rounded-lg hover:bg-red-600"
+                >
+                  Remove
+                </button>
+              </div>
+            ) : (
+              <label className="flex flex-col items-center justify-center h-32 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-colors">
+                <HiPhotograph className="w-7 h-7 text-slate-400 mb-1" />
+                <span className="text-sm font-medium text-slate-600">Upload banner image</span>
+                <span className="text-xs text-slate-400 mt-0.5">PNG, JPG up to 5MB · 1200×300 recommended</span>
+                <input type="file" accept="image/*" className="hidden" onChange={handleImageUpload(setBanner, 5)} />
+              </label>
+            )}
+          </div>
+        </div>
+      </Section>
+
+      {/* Appearance */}
+      <Section icon={HiColorSwatch} title="Appearance">
+        <div className="space-y-6">
+          {/* Colours row */}
+          <div className="grid grid-cols-3 gap-4">
+            <ColorPicker
+              label="Header Color"
+              hint="Top bar & title"
+              value={themeColor}
+              onChange={setThemeColor}
+            />
+            <ColorPicker
+              label="Page Background"
+              hint="Page background"
+              value={bgColor}
+              onChange={setBgColor}
+            />
+            <ColorPicker
+              label="Accent Color"
+              hint="Buttons & links"
+              value={accentColor}
+              onChange={setAccentColor}
+            />
+          </div>
+
+          {/* Live colour preview strip */}
+          <div className="rounded-xl overflow-hidden border border-slate-200 text-xs">
+            <div
+              className="px-4 py-3 font-semibold text-white"
+              style={{ backgroundColor: themeColor }}
+            >
+              Shop Header
+            </div>
+            <div
+              className="px-4 py-4 flex items-center gap-3"
+              style={{ backgroundColor: bgColor }}
+            >
+              <span className="text-slate-600">Sample product card</span>
               <button
-                onClick={() => setBanner("")}
-                className="absolute top-2 right-2 px-2 py-1 bg-red-500 text-white text-xs rounded-lg hover:bg-red-600"
+                className="px-3 py-1.5 text-white font-medium text-xs"
+                style={{
+                  backgroundColor: accentColor,
+                  borderRadius:
+                    buttonStyle === "pill" ? "9999px"
+                    : buttonStyle === "sharp" ? "0"
+                    : "8px",
+                }}
               >
-                Remove
+                Add to Cart
               </button>
             </div>
-          ) : (
-            <label className="flex flex-col items-center justify-center h-36 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-colors">
-              <HiPhotograph className="w-8 h-8 text-slate-400 mb-2" />
-              <span className="text-sm font-medium text-slate-600">Upload banner image</span>
-              <span className="text-xs text-slate-400 mt-1">PNG, JPG up to 5MB · 1200×300 recommended</span>
-              <input type="file" accept="image/*" className="hidden" onChange={handleBannerChange} />
-            </label>
-          )}
-        </div>
-      </Section>
+          </div>
 
-      {/* Theme colour */}
-      <Section icon={HiColorSwatch} title="Theme Colour">
-        <div className="flex items-center gap-4">
-          <input
-            type="color"
-            value={themeColor}
-            onChange={(e) => setThemeColor(e.target.value)}
-            className="w-12 h-10 rounded-lg border border-slate-200 cursor-pointer p-1"
-          />
+          {/* Button style */}
           <div>
-            <p className="text-sm font-medium text-slate-700">{themeColor.toUpperCase()}</p>
-            <p className="text-xs text-slate-400">Used for your shop header background</p>
+            <p className="text-sm font-medium text-slate-700 mb-2">Button Style</p>
+            <div className="flex gap-3">
+              {BUTTON_STYLES.map((s) => (
+                <button
+                  key={s.value}
+                  onClick={() => setButtonStyle(s.value)}
+                  className={`flex-1 py-2 text-sm font-medium border transition-colors ${s.preview} ${
+                    buttonStyle === s.value
+                      ? "border-blue-500 bg-blue-50 text-blue-700"
+                      : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                  }`}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
           </div>
-          <div
-            className="ml-auto h-10 w-24 rounded-lg flex items-center justify-center text-white text-xs font-semibold"
-            style={{ backgroundColor: themeColor }}
-          >
-            Preview
+
+          {/* Card style */}
+          <div>
+            <p className="text-sm font-medium text-slate-700 mb-2">Product Card Style</p>
+            <div className="grid grid-cols-3 gap-3">
+              {CARD_STYLES.map((s) => (
+                <button
+                  key={s.value}
+                  onClick={() => setCardStyle(s.value)}
+                  className={`p-3 rounded-lg border text-left transition-colors ${
+                    cardStyle === s.value
+                      ? "border-blue-500 bg-blue-50"
+                      : "border-slate-200 bg-white hover:border-slate-300"
+                  }`}
+                >
+                  <p className={`text-sm font-semibold ${cardStyle === s.value ? "text-blue-700" : "text-slate-800"}`}>
+                    {s.label}
+                  </p>
+                  <p className="text-xs text-slate-400 mt-0.5">{s.desc}</p>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Layout */}
+          <div>
+            <p className="text-sm font-medium text-slate-700 mb-2">Product Layout</p>
+            <div className="flex gap-3">
+              {LAYOUTS.map((l) => (
+                <button
+                  key={l.value}
+                  onClick={() => setLayout(l.value)}
+                  className={`flex-1 flex items-center gap-2 px-4 py-2.5 rounded-lg border transition-colors ${
+                    layout === l.value
+                      ? "border-blue-500 bg-blue-50 text-blue-700"
+                      : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                  }`}
+                >
+                  <HiViewGrid className="w-4 h-4" />
+                  <div className="text-left">
+                    <p className="text-sm font-medium">{l.label}</p>
+                    <p className="text-xs opacity-70">{l.desc}</p>
+                  </div>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </Section>
 
-      {/* Tagline & description */}
+      {/* Description */}
       <Section icon={HiAnnotation} title="Shop Description">
         <div className="space-y-4">
           <div>
@@ -142,33 +308,11 @@ export default function VendorShopSettings() {
         </div>
       </Section>
 
-      {/* Contact & links */}
-      <Section icon={HiGlobe} title="Contact & Links">
+      {/* Contact */}
+      <Section icon={HiPhone} title="Contact">
         <div className="space-y-4">
-          <Field
-            icon={HiGlobe}
-            label="Website"
-            type="url"
-            placeholder="https://yourwebsite.com"
-            value={website}
-            onChange={setWebsite}
-          />
-          <Field
-            icon={HiPhone}
-            label="Phone"
-            type="tel"
-            placeholder="+91 98765 43210"
-            value={phone}
-            onChange={setPhone}
-          />
-          <Field
-            icon={HiMail}
-            label="Business Email"
-            type="email"
-            placeholder="shop@yourbusiness.com"
-            value={email}
-            onChange={setEmail}
-          />
+          <Field icon={HiPhone} label="Phone" type="tel" placeholder="+91 98765 43210" value={phone} onChange={setPhone} />
+          <Field icon={HiMail}  label="Business Email" type="email" placeholder="shop@yourbusiness.com" value={email} onChange={setEmail} />
         </div>
       </Section>
 
@@ -185,15 +329,7 @@ export default function VendorShopSettings() {
   );
 }
 
-function Section({
-  icon: Icon,
-  title,
-  children,
-}: {
-  icon: React.ElementType;
-  title: string;
-  children: React.ReactNode;
-}) {
+function Section({ icon: Icon, title, children }: { icon: React.ElementType; title: string; children: React.ReactNode }) {
   return (
     <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
       <div className="flex items-center gap-2 mb-4">
@@ -205,21 +341,25 @@ function Section({
   );
 }
 
-function Field({
-  icon: Icon,
-  label,
-  type,
-  placeholder,
-  value,
-  onChange,
-}: {
-  icon: React.ElementType;
-  label: string;
-  type: string;
-  placeholder: string;
-  value: string;
-  onChange: (v: string) => void;
-}) {
+function ColorPicker({ label, hint, value, onChange }: { label: string; hint: string; value: string; onChange: (v: string) => void }) {
+  return (
+    <div className="flex flex-col items-center gap-2">
+      <label className="cursor-pointer relative group">
+        <div
+          className="w-12 h-12 rounded-xl border-2 border-slate-200 group-hover:border-blue-400 transition-colors shadow-sm"
+          style={{ backgroundColor: value }}
+        />
+        <input type="color" value={value} onChange={(e) => onChange(e.target.value)} className="absolute inset-0 opacity-0 cursor-pointer w-full h-full" />
+      </label>
+      <div className="text-center">
+        <p className="text-xs font-medium text-slate-700">{label}</p>
+        <p className="text-xs text-slate-400">{hint}</p>
+      </div>
+    </div>
+  );
+}
+
+function Field({ icon: Icon, label, type, placeholder, value, onChange }: { icon: React.ElementType; label: string; type: string; placeholder: string; value: string; onChange: (v: string) => void }) {
   return (
     <div>
       <label className="block text-sm font-medium text-slate-700 mb-1">{label}</label>
