@@ -12,6 +12,8 @@ import {
   HiCurrencyRupee,
   HiLogout,
   HiCash,
+  HiUser,
+  HiColorSwatch,
 } from "react-icons/hi";
 
 const sidebarItems = [
@@ -19,9 +21,9 @@ const sidebarItems = [
   { title: "Products", href: "/vendor/products", icon: HiShoppingBag },
   { title: "Orders", href: "/vendor/orders", icon: HiClipboardList },
   { title: "Income", href: "/vendor/income", icon: HiCurrencyRupee },
-  // Phase 23 — vendors can finally withdraw. Their sale proceeds credit the
-  // same wallet investors use, and the same RazorpayX flow pays them out.
   { title: "Payouts", href: "/vendor/payouts", icon: HiCash },
+  { title: "Profile", href: "/vendor/profile", icon: HiUser },
+  { title: "My Shop", href: "/vendor/shop", icon: HiColorSwatch },
 ];
 
 export function VendorSidebar() {
