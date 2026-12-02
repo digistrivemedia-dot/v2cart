@@ -60,6 +60,18 @@ const userSchema = new mongoose.Schema({
             enum: ['pending', 'approved', 'rejected'],
             default: 'pending',
         },
+        shopSettings: {
+            themeColor:   { type: String, default: '#0D1B3E' },
+            bgColor:      { type: String, default: '#F8FAFC' },
+            accentColor:  { type: String, default: '#F59E0B' },
+            buttonStyle:  { type: String, default: 'rounded' },
+            cardStyle:    { type: String, default: 'standard' },
+            layout:       { type: String, default: 'grid' },
+            tagline:      String,
+            description:  String,
+            phone:        String,
+            contactEmail: String,
+        },
     },
 
     // Investor onboarding + payout details (only relevant when role === 'investor')

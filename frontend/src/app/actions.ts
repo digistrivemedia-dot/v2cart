@@ -314,7 +314,7 @@ export async function getVendorShop(vendorId: string) {
     if (!data.success) return null;
 
     return {
-      vendor: data.vendor,
+      vendor: { ...data.vendor, shopSettings: data.vendor.shopSettings || {} },
       products: (data.products || []).map(transformProduct),
       productCount: data.productCount || 0,
     };

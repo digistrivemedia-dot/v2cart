@@ -12,7 +12,7 @@ exports.getVendorShop = asyncErrorHandler(async (req, res, next) => {
         _id: req.params.vendorId,
         role: 'vendor',
         'vendorProfile.approvalStatus': 'approved',
-    }).select('name avatar vendorProfile.businessName createdAt');
+    }).select('name avatar vendorProfile.businessName vendorProfile.shopSettings createdAt');
 
     if (!vendor) {
         return next(new ErrorHandler('Vendor shop not found', 404));
@@ -35,10 +35,28 @@ exports.getVendorShop = asyncErrorHandler(async (req, res, next) => {
             avatar: vendor.avatar?.url || null,
             businessName: vendor.vendorProfile?.businessName || vendor.name,
             joinedAt: vendor.createdAt,
+            shopSettings: vendor.vendorProfile?.shopSettings || {},
         },
         products,
         productCount: products.length,
     });
+});
+
+// Load this vendor's saved shop settings.
+exports.getShopSettings = asyncErrorHandler(async (req, res) => {
+    const user = await User.findById(req.user._id).select('vendorProfile.shopSettings');
+    res.status(200).json({ success: true, shopSettings: user?.vendorProfile?.shopSettings || {} });
+});
+
+// Save this vendor's shop settings (non-image fields only).
+exports.saveShopSettings = asyncErrorHandler(async (req, res) => {
+    const allowed = ['themeColor', 'bgColor', 'accentColor', 'buttonStyle', 'cardStyle', 'layout', 'tagline', 'description', 'phone', 'contactEmail'];
+    const update = {};
+    allowed.forEach(key => {
+        if (req.body[key] !== undefined) update[`vendorProfile.shopSettings.${key}`] = req.body[key];
+    });
+    await User.findByIdAndUpdate(req.user._id, { $set: update });
+    res.status(200).json({ success: true });
 });
 
 // Overview stats for the vendor dashboard.
