@@ -4,15 +4,8 @@ import { useEffect, useState } from "react";
 import { useSession } from "@/lib/auth/client";
 import { toast } from "sonner";
 import {
-  HiPhotograph,
-  HiColorSwatch,
-  HiAnnotation,
-  HiPhone,
-  HiMail,
-  HiExternalLink,
-  HiViewGrid,
-  HiSparkles,
-  HiLightningBolt,
+  HiPhotograph, HiColorSwatch, HiAnnotation,
+  HiPhone, HiMail, HiExternalLink, HiViewGrid, HiX,
 } from "react-icons/hi";
 
 const API = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000/api/v1";
@@ -22,9 +15,9 @@ type CardStyle   = "standard" | "minimal" | "bordered";
 type Layout      = "grid" | "list";
 
 const BUTTON_STYLES: { value: ButtonStyle; label: string; cls: string }[] = [
-  { value: "rounded", label: "Rounded",  cls: "rounded-lg" },
-  { value: "sharp",   label: "Sharp",    cls: "rounded-none" },
-  { value: "pill",    label: "Pill",     cls: "rounded-full" },
+  { value: "rounded", label: "Rounded", cls: "rounded-lg" },
+  { value: "sharp",   label: "Sharp",   cls: "rounded-none" },
+  { value: "pill",    label: "Pill",    cls: "rounded-full" },
 ];
 const CARD_STYLES: { value: CardStyle; label: string; desc: string }[] = [
   { value: "standard", label: "Standard", desc: "Shadow + border" },
@@ -38,38 +31,43 @@ const LAYOUTS: { value: Layout; label: string; desc: string }[] = [
 
 export default function VendorShopSettings() {
   const { data: session } = useSession();
-  const user    = session?.user as any;
-  const userId  = user?.id || user?._id || "";
+  const user   = session?.user as any;
+  const userId = user?.id || user?._id || "";
 
-  const [loading,  setLoading]  = useState(true);
-  const [saving,   setSaving]   = useState(false);
+  const [pageLoading, setPageLoading] = useState(true);
+  const [saving,      setSaving]      = useState(false);
+
+  // Images — URL saved on server, preview shown locally
+  const [logoUrl,       setLogoUrl]       = useState("");
+  const [logoPreview,   setLogoPreview]   = useState("");
+  const [logoUploading, setLogoUploading] = useState(false);
+  const [bannerUrl,       setBannerUrl]       = useState("");
+  const [bannerPreview,   setBannerPreview]   = useState("");
+  const [bannerUploading, setBannerUploading] = useState(false);
 
   // Appearance
-  const [themeColor,   setThemeColor]   = useState("#0D1B3E");
-  const [bgColor,      setBgColor]      = useState("#F8FAFC");
-  const [accentColor,  setAccentColor]  = useState("#F59E0B");
-  const [buttonStyle,  setButtonStyle]  = useState<ButtonStyle>("rounded");
-  const [cardStyle,    setCardStyle]    = useState<CardStyle>("standard");
-  const [layout,       setLayout]       = useState<Layout>("grid");
+  const [themeColor,  setThemeColor]  = useState("#0D1B3E");
+  const [bgColor,     setBgColor]     = useState("#F8FAFC");
+  const [accentColor, setAccentColor] = useState("#F59E0B");
+  const [buttonStyle, setButtonStyle] = useState<ButtonStyle>("rounded");
+  const [cardStyle,   setCardStyle]   = useState<CardStyle>("standard");
+  const [layout,      setLayout]      = useState<Layout>("grid");
 
   // Content
-  const [tagline,      setTagline]      = useState("");
-  const [description,  setDescription]  = useState("");
-  const [phone,        setPhone]        = useState("");
-  const [email,        setEmail]        = useState("");
+  const [tagline,     setTagline]     = useState("");
+  const [description, setDescription] = useState("");
+  const [phone,       setPhone]       = useState("");
+  const [email,       setEmail]       = useState("");
 
-  // AI Designer
-  const [aiPrompt,   setAiPrompt]   = useState("");
-  const [aiThinking, setAiThinking] = useState(false);
-  const [showCost,   setShowCost]   = useState(false);
-
-  // Load saved settings on mount
+  // ── Load saved settings on mount ─────────────────────────────────────────
   useEffect(() => {
     if (!userId) return;
     fetch(`${API}/vendor/shop-settings`, { credentials: "include" })
       .then(r => r.json())
       .then(({ shopSettings: s }) => {
         if (!s) return;
+        if (s.logo)         { setLogoUrl(s.logo);     setLogoPreview(s.logo); }
+        if (s.banner)       { setBannerUrl(s.banner); setBannerPreview(s.banner); }
         if (s.themeColor)   setThemeColor(s.themeColor);
         if (s.bgColor)      setBgColor(s.bgColor);
         if (s.accentColor)  setAccentColor(s.accentColor);
@@ -82,9 +80,54 @@ export default function VendorShopSettings() {
         if (s.contactEmail) setEmail(s.contactEmail);
       })
       .catch(() => {})
-      .finally(() => setLoading(false));
+      .finally(() => setPageLoading(false));
   }, [userId]);
 
+  // ── Image upload helper ───────────────────────────────────────────────────
+  const handleImageSelect = (
+    type: "logo" | "banner",
+    setUploading: (v: boolean) => void,
+    setPreview: (v: string) => void,
+    setUrl: (v: string) => void,
+    maxMB: number,
+  ) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > maxMB * 1024 * 1024) {
+      toast.error(`Image must be under ${maxMB}MB`);
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const base64 = reader.result as string;
+      setPreview(base64);
+      setUploading(true);
+      try {
+        const res = await fetch(`${API}/vendor/shop-images`, {
+          method: "PUT",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type, image: base64 }),
+        });
+        const data = await res.json();
+        if (data.success) {
+          setUrl(data.url);
+          toast.success(`${type === "logo" ? "Logo" : "Banner"} uploaded!`);
+        } else {
+          throw new Error();
+        }
+      } catch {
+        toast.error("Upload failed. Try again.");
+        setPreview("");
+      } finally {
+        setUploading(false);
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  };
+
+  // ── Save all text/style settings ─────────────────────────────────────────
   const handleSave = async () => {
     setSaving(true);
     try {
@@ -92,7 +135,12 @@ export default function VendorShopSettings() {
         method: "PUT",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ themeColor, bgColor, accentColor, buttonStyle, cardStyle, layout, tagline, description, phone, contactEmail: email }),
+        body: JSON.stringify({
+          themeColor, bgColor, accentColor,
+          buttonStyle, cardStyle, layout,
+          tagline, description, phone,
+          contactEmail: email,
+        }),
       });
       if (!res.ok) throw new Error();
       toast.success("Shop settings saved!");
@@ -105,12 +153,13 @@ export default function VendorShopSettings() {
 
   const shopUrl = userId ? `/shop/${userId}` : null;
 
-  if (loading) return (
+  if (pageLoading) return (
     <div className="flex items-center justify-center h-48 text-slate-400 text-sm">Loading your settings…</div>
   );
 
   return (
     <div className="space-y-6 max-w-2xl">
+
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -125,20 +174,91 @@ export default function VendorShopSettings() {
         )}
       </div>
 
-      {/* Appearance */}
+      {/* ── Logo & Banner ─────────────────────────────────────────────── */}
+      <Section icon={HiPhotograph} title="Logo & Banner">
+        <div className="space-y-5">
+
+          {/* Logo */}
+          <div>
+            <p className="text-sm font-medium text-slate-700 mb-2">Shop Logo</p>
+            <div className="flex items-center gap-4">
+              <div className="w-20 h-20 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden flex-shrink-0 relative">
+                {logoPreview
+                  // eslint-disable-next-line @next/next/no-img-element
+                  ? <img src={logoPreview} alt="Logo" className="w-full h-full object-cover" />
+                  : <span className="text-3xl">🏪</span>}
+                {logoUploading && (
+                  <div className="absolute inset-0 bg-white/70 flex items-center justify-center">
+                    <div className="w-5 h-5 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+                  </div>
+                )}
+              </div>
+              <div className="space-y-2">
+                <label className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 cursor-pointer text-sm font-medium text-slate-700 transition-colors">
+                  <HiPhotograph className="w-4 h-4" />
+                  {logoPreview ? "Change Logo" : "Upload Logo"}
+                  <input type="file" accept="image/*" className="hidden"
+                    onChange={handleImageSelect("logo", setLogoUploading, setLogoPreview, setLogoUrl, 2)} />
+                </label>
+                {logoPreview && (
+                  <button onClick={() => { setLogoPreview(""); setLogoUrl(""); }}
+                    className="flex items-center gap-1 text-xs text-red-500 hover:text-red-600">
+                    <HiX className="w-3 h-3" /> Remove
+                  </button>
+                )}
+                <p className="text-xs text-slate-400">PNG/JPG up to 2MB · Square image recommended</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Banner */}
+          <div>
+            <p className="text-sm font-medium text-slate-700 mb-2">Shop Banner</p>
+            {bannerPreview ? (
+              <div className="relative rounded-xl overflow-hidden h-32 bg-slate-100">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={bannerPreview} alt="Banner" className="w-full h-full object-cover" />
+                {bannerUploading && (
+                  <div className="absolute inset-0 bg-white/60 flex items-center justify-center">
+                    <div className="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+                  </div>
+                )}
+                <button onClick={() => { setBannerPreview(""); setBannerUrl(""); }}
+                  className="absolute top-2 right-2 flex items-center gap-1 px-2 py-1 bg-red-500 text-white text-xs rounded-lg hover:bg-red-600">
+                  <HiX className="w-3 h-3" /> Remove
+                </button>
+              </div>
+            ) : (
+              <label className="flex flex-col items-center justify-center h-32 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-colors">
+                <HiPhotograph className="w-7 h-7 text-slate-300 mb-1" />
+                <span className="text-sm font-medium text-slate-600">Upload banner image</span>
+                <span className="text-xs text-slate-400 mt-0.5">PNG/JPG up to 5MB · 1200×300 recommended</span>
+                <input type="file" accept="image/*" className="hidden"
+                  onChange={handleImageSelect("banner", setBannerUploading, setBannerPreview, setBannerUrl, 5)} />
+              </label>
+            )}
+          </div>
+        </div>
+      </Section>
+
+      {/* ── Appearance ───────────────────────────────────────────────── */}
       <Section icon={HiColorSwatch} title="Appearance">
         <div className="space-y-6">
+
           {/* Colour pickers */}
           <div className="grid grid-cols-3 gap-4">
-            <ColorPicker label="Header Color"    hint="Top bar & title"   value={themeColor}  onChange={setThemeColor} />
-            <ColorPicker label="Page Background" hint="Page background"   value={bgColor}     onChange={setBgColor} />
-            <ColorPicker label="Accent Color"    hint="Buttons & links"   value={accentColor} onChange={setAccentColor} />
+            <ColorPicker label="Header Color"    hint="Top bar & title" value={themeColor}  onChange={setThemeColor} />
+            <ColorPicker label="Page Background" hint="Page bg color"   value={bgColor}     onChange={setBgColor} />
+            <ColorPicker label="Accent Color"    hint="Buttons & links" value={accentColor} onChange={setAccentColor} />
           </div>
 
           {/* Live preview */}
           <div className="rounded-xl overflow-hidden border border-slate-200 text-xs">
             <div className="px-4 py-3 font-semibold text-white" style={{ backgroundColor: themeColor }}>
-              Shop Header
+              {logoPreview
+                // eslint-disable-next-line @next/next/no-img-element
+                ? <img src={logoPreview} alt="logo" className="h-6 inline-block rounded" />
+                : "Shop Header"}
             </div>
             <div className="px-4 py-4 flex items-center gap-3" style={{ backgroundColor: bgColor }}>
               <span className="text-slate-600">Sample product card</span>
@@ -201,7 +321,7 @@ export default function VendorShopSettings() {
         </div>
       </Section>
 
-      {/* Description */}
+      {/* ── Shop Description ─────────────────────────────────────────── */}
       <Section icon={HiAnnotation} title="Shop Description">
         <div className="space-y-4">
           <div>
@@ -221,76 +341,13 @@ export default function VendorShopSettings() {
         </div>
       </Section>
 
-      {/* Contact */}
+      {/* ── Contact ──────────────────────────────────────────────────── */}
       <Section icon={HiPhone} title="Contact">
         <div className="space-y-4">
           <Field icon={HiPhone} label="Phone"          type="tel"   placeholder="+91 98765 43210"       value={phone} onChange={setPhone} />
           <Field icon={HiMail}  label="Business Email" type="email" placeholder="shop@yourbusiness.com" value={email} onChange={setEmail} />
         </div>
       </Section>
-
-      {/* AI Designer */}
-      <div className="relative rounded-xl p-px overflow-hidden" style={{ background: "linear-gradient(135deg,#7C3AED44,#3B82F644,#7C3AED22)" }}>
-        <div className="bg-white rounded-xl p-6">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold tracking-wide border mb-2"
-            style={{ background: "linear-gradient(135deg,#7C3AED15,#3B82F615)", borderColor: "#7C3AED30", color: "#7C3AED" }}>
-            <HiSparkles className="w-3 h-3" /> AI Shop Designer
-          </span>
-          <h2 className="font-bold text-slate-900 text-lg mb-1">Generate your shop with AI</h2>
-          <p className="text-sm text-slate-500 mb-4 leading-relaxed">
-            Describe the vibe you want. AI reads your saved settings and builds a fully custom design. Each generation is paid per use.
-          </p>
-          <label className="block text-sm font-medium text-slate-700 mb-1">How do you want your shop to appear?</label>
-          <textarea value={aiPrompt} onChange={e => setAiPrompt(e.target.value.slice(0, 500))} rows={4}
-            placeholder="e.g. Bold and premium with a dark background and gold accents — like a luxury brand…"
-            className="w-full px-4 py-2.5 rounded-lg border border-slate-200 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 text-sm resize-none leading-relaxed" />
-          <div className="flex justify-between text-xs text-slate-400 mt-1 mb-4">
-            <span>Be specific — mention mood, layout, fonts</span>
-            <span>{aiPrompt.length}/500</span>
-          </div>
-          <div className="flex items-center gap-3 flex-wrap">
-            <button
-              onClick={() => {
-                if (!aiPrompt.trim()) { toast.error("Describe your shop first"); return; }
-                setAiThinking(true);
-                setTimeout(() => { setAiThinking(false); setShowCost(true); }, 1800);
-              }}
-              disabled={aiThinking}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-white text-sm font-semibold transition-opacity disabled:opacity-50"
-              style={{ background: "linear-gradient(135deg,#7C3AED,#3B82F6)" }}>
-              {aiThinking ? (
-                <><span className="flex gap-1">{[0,1,2].map(i=><span key={i} className="w-1.5 h-1.5 rounded-full bg-white animate-bounce" style={{animationDelay:`${i*.15}s`}}/>)}</span>Analysing…</>
-              ) : <><HiSparkles className="w-4 h-4"/>Generate Shop</>}
-            </button>
-            <span className="text-xs text-slate-400">🔒 Cost shown before payment</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Cost modal */}
-      {showCost && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(0,0,0,.5)", backdropFilter: "blur(4px)" }}>
-          <div className="bg-white rounded-2xl shadow-2xl p-7 max-w-sm w-full">
-            <h3 className="text-xl font-bold text-slate-900 mb-1">Confirm Generation</h3>
-            <p className="text-sm text-slate-500 mb-5">Review the cost before we generate your shop design.</p>
-            <div className="bg-slate-50 rounded-xl p-4 space-y-2 mb-4">
-              {[["Prompt tokens","~890"],["Output tokens","~1,520"],["Platform markup","30%"]].map(([l,v])=>(
-                <div key={l} className="flex justify-between text-sm"><span className="text-slate-500">{l}</span><span className="font-semibold text-slate-800">{v}</span></div>
-              ))}
-              <div className="flex justify-between pt-2 border-t border-slate-200">
-                <span className="font-semibold text-slate-800">Total</span>
-                <span className="text-lg font-bold text-blue-600">₹14</span>
-              </div>
-            </div>
-            <button onClick={() => { setShowCost(false); toast.success("Razorpay integration coming soon!"); }}
-              className="w-full py-3 rounded-xl font-bold text-sm text-white flex items-center justify-center gap-2 mb-2 hover:opacity-90 transition-opacity"
-              style={{ background: "#0F172A" }}>
-              <HiLightningBolt className="w-4 h-4"/>Pay ₹14 with <span className="bg-[#072654] text-white text-xs font-bold px-2 py-0.5 rounded">Razorpay</span>
-            </button>
-            <button onClick={() => setShowCost(false)} className="w-full py-2.5 rounded-xl border border-slate-200 text-slate-500 text-sm hover:bg-slate-50 transition-colors">Cancel</button>
-          </div>
-        </div>
-      )}
 
       {/* Save */}
       <div className="flex justify-end pt-2">
@@ -330,7 +387,9 @@ function ColorPicker({ label, hint, value, onChange }: { label: string; hint: st
   );
 }
 
-function Field({ icon: Icon, label, type, placeholder, value, onChange }: { icon: React.ElementType; label: string; type: string; placeholder: string; value: string; onChange: (v: string) => void }) {
+function Field({ icon: Icon, label, type, placeholder, value, onChange }: {
+  icon: React.ElementType; label: string; type: string; placeholder: string; value: string; onChange: (v: string) => void
+}) {
   return (
     <div>
       <label className="block text-sm font-medium text-slate-700 mb-1">{label}</label>

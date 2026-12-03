@@ -4,6 +4,7 @@ const Transaction = require('../models/transactionModel');
 const User = require('../models/userModel');
 const asyncErrorHandler = require('../middlewares/asyncErrorHandler');
 const ErrorHandler = require('../utils/errorHandler');
+const localUpload = require('../utils/localUpload');
 
 // Public vendor shop page — no auth required.
 // Returns the vendor's public profile and their live products.
@@ -40,6 +41,19 @@ exports.getVendorShop = asyncErrorHandler(async (req, res, next) => {
         products,
         productCount: products.length,
     });
+});
+
+// Upload logo or banner for the vendor's shop page.
+exports.uploadShopImage = asyncErrorHandler(async (req, res, next) => {
+    const { type, image } = req.body;
+    if (!['logo', 'banner'].includes(type)) return next(new ErrorHandler('type must be logo or banner', 400));
+    if (!image) return next(new ErrorHandler('No image provided', 400));
+
+    const { secure_url } = await localUpload.upload(image, { folder: 'shop' });
+    await User.findByIdAndUpdate(req.user._id, {
+        $set: { [`vendorProfile.shopSettings.${type}`]: secure_url },
+    });
+    res.status(200).json({ success: true, url: secure_url });
 });
 
 // Load this vendor's saved shop settings.

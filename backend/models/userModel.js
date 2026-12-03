@@ -61,6 +61,8 @@ const userSchema = new mongoose.Schema({
             default: 'pending',
         },
         shopSettings: {
+            logo:         String,
+            banner:       String,
             themeColor:   { type: String, default: '#0D1B3E' },
             bgColor:      { type: String, default: '#F8FAFC' },
             accentColor:  { type: String, default: '#F59E0B' },

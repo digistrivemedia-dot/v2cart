@@ -1,5 +1,5 @@
 const express = require('express');
-const { getVendorStats, getVendorOrders, getVendorTransactions, getVendorShop, getShopSettings, saveShopSettings } = require('../controllers/vendorController');
+const { getVendorStats, getVendorOrders, getVendorTransactions, getVendorShop, getShopSettings, saveShopSettings, uploadShopImage } = require('../controllers/vendorController');
 const { isAuthenticatedUser, authorizeRoles } = require('../middlewares/auth');
 
 const router = express.Router();
@@ -14,5 +14,7 @@ router.route('/vendor/transactions').get(isAuthenticatedUser, authorizeRoles("ve
 router.route('/vendor/shop-settings')
     .get(isAuthenticatedUser, authorizeRoles("vendor"), getShopSettings)
     .put(isAuthenticatedUser, authorizeRoles("vendor"), saveShopSettings);
+router.route('/vendor/shop-images')
+    .put(isAuthenticatedUser, authorizeRoles("vendor"), uploadShopImage);
 
 module.exports = router;
