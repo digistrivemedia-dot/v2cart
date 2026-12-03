@@ -47,10 +47,6 @@ app.use(cookieParser());
 app.use(bodyParser.urlencoded({ limit: '50mb', extended: true }));
 app.use(fileUpload());
 
-// Serve uploaded files (logos, banners, product images stored locally)
-const UPLOADS_DIR = process.env.UPLOADS_DIR || path.join(__dirname, 'uploads');
-app.use('/uploads', express.static(UPLOADS_DIR));
-
 const user = require('./routes/userRoute');
 const product = require('./routes/productRoute');
 const order = require('./routes/orderRoute');
