@@ -36,7 +36,7 @@ async function upload(base64String, options = {}) {
         const filepath = path.join(dir, filename);
         fs.writeFileSync(filepath, buffer);
         const public_id = `${folder}/${filename}`;
-        const secure_url = `${SERVER_URL}/uploads/${public_id}`;
+        const secure_url = `${SERVER_URL}/api/v1/uploads/${public_id}`;
         return { public_id, secure_url };
     } catch (err) {
         if (err.statusCode) throw err;

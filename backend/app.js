@@ -47,6 +47,11 @@ app.use(cookieParser());
 app.use(bodyParser.urlencoded({ limit: '50mb', extended: true }));
 app.use(fileUpload());
 
+// Serve local uploads under /api/v1/uploads/ so Nginx's existing /api/v1 proxy block handles it
+// (no Nginx changes needed — Nginx already forwards /api/v1/* to this Express server)
+const UPLOADS_DIR = process.env.UPLOADS_DIR || path.join(__dirname, 'uploads');
+app.use('/api/v1/uploads', express.static(UPLOADS_DIR));
+
 const user = require('./routes/userRoute');
 const product = require('./routes/productRoute');
 const order = require('./routes/orderRoute');
